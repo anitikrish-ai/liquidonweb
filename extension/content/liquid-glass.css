@@ -1,0 +1,65 @@
+/* Swift Liquid Glass — Pure HTML & CSS Renderer
+ * Zero SVG filters, zero Canvas, zero WebGL, zero image-based textures.
+ * Relies strictly on hardware-composited CSS backdrop-filter, translucent RGBA layers,
+ * linear-gradient specular highlights, hairline glass borders, and ambient shadows.
+ */
+
+:root[data-lg-active="true"] {
+  --lg-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-lg-surface] {
+  isolation: isolate;
+  transition:
+    backdrop-filter var(--lg-duration, 190ms) var(--lg-ease, ease-out),
+    -webkit-backdrop-filter var(--lg-duration, 190ms) var(--lg-ease, ease-out),
+    background-color var(--lg-duration, 190ms) var(--lg-ease, ease-out),
+    box-shadow var(--lg-duration, 190ms) var(--lg-ease, ease-out),
+    transform var(--lg-duration, 190ms) var(--lg-ease, ease-out);
+}
+
+[data-lg-surface="button"]:hover,
+[data-lg-surface="floating"]:hover {
+  transform: translateY(-0.5px);
+}
+
+[data-lg-surface="button"]:active {
+  transform: scale(0.985);
+}
+
+[data-lg-picker-hover="true"] {
+  outline: 2px solid #0071e3 !important;
+  outline-offset: 2px !important;
+  cursor: crosshair !important;
+}
+
+#swift-liquid-glass-picker-hud {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483647;
+  padding: 10px 16px;
+  border-radius: 14px;
+  font-family: -apple-system, BlinkMacSystemFont, "DM Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: #0f172a;
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 12px 36px -10px rgba(15, 23, 42, 0.25);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-lg-surface] {
+    transition: none !important;
+  }
+  [data-lg-surface="button"]:hover,
+  [data-lg-surface="floating"]:hover,
+  [data-lg-surface="button"]:active {
+    transform: none !important;
+  }
+}

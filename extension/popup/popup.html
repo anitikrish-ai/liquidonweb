@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Swift Liquid Glass</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="popup-shell">
+      <header class="popup-header">
+        <div>
+          <h1 class="popup-title">Swift Liquid Glass</h1>
+          <p id="site-host" class="popup-host">Active tab</p>
+        </div>
+        <label class="switch" aria-label="Enable Liquid Glass">
+          <input type="checkbox" id="toggle-enabled" checked />
+          <span class="switch-track"></span>
+        </label>
+      </header>
+
+      <section class="action-grid" aria-label="Tab Actions">
+        <button id="btn-apply-current" class="btn btn-primary" type="button">Apply to Tab</button>
+        <button id="btn-apply-all" class="btn btn-secondary" type="button">All Open Tabs</button>
+        <button id="btn-restore" class="btn btn-ghost" type="button">Restore Original</button>
+        <button id="btn-picker" class="btn btn-ghost" type="button">Manual Pick</button>
+      </section>
+
+      <section class="segmented-row" aria-label="Detection Mode">
+        <span class="field-label">Detection</span>
+        <div class="segmented" role="group" aria-label="Detection mode">
+          <button type="button" class="seg-btn active" data-detection="auto">Automatic</button>
+          <button type="button" class="seg-btn" data-detection="manual">Manual</button>
+        </div>
+      </section>
+
+      <section class="segmented-row" aria-label="Appearance Theme">
+        <span class="field-label">Appearance</span>
+        <div class="segmented" role="group" aria-label="Appearance theme">
+          <button type="button" class="seg-btn active" data-theme="auto">Auto</button>
+          <button type="button" class="seg-btn" data-theme="light">Light</button>
+          <button type="button" class="seg-btn" data-theme="dark">Dark</button>
+        </div>
+      </section>
+
+      <section class="controls-list" aria-label="Glass Customization">
+        <label class="slider-row">
+          <div class="slider-meta"><span>Blur</span><output id="val-blur">18px</output></div>
+          <input id="ctrl-blur" type="range" min="0" max="32" value="18" />
+        </label>
+
+        <label class="slider-row">
+          <div class="slider-meta"><span>Transparency</span><output id="val-transparency">62%</output></div>
+          <input id="ctrl-transparency" type="range" min="0" max="100" value="62" />
+        </label>
+
+        <label class="slider-row">
+          <div class="slider-meta"><span>Saturation</span><output id="val-saturation">175%</output></div>
+          <input id="ctrl-saturation" type="range" min="100" max="240" value="175" />
+        </label>
+
+        <label class="slider-row">
+          <div class="slider-meta"><span>Highlights</span><output id="val-highlights">68%</output></div>
+          <input id="ctrl-highlights" type="range" min="0" max="100" value="68" />
+        </label>
+
+        <label class="slider-row">
+          <div class="slider-meta"><span>Borders</span><output id="val-borders">55%</output></div>
+          <input id="ctrl-borders" type="range" min="0" max="100" value="55" />
+        </label>
+
+        <label class="slider-row">
+          <div class="slider-meta"><span>Shadows</span><output id="val-shadows">48%</output></div>
+          <input id="ctrl-shadows" type="range" min="0" max="100" value="48" />
+        </label>
+
+        <label class="slider-row">
+          <div class="slider-meta"><span>Corner Radius</span><output id="val-radius">16px</output></div>
+          <input id="ctrl-radius" type="range" min="0" max="28" value="16" />
+        </label>
+
+        <div class="select-row">
+          <label for="ctrl-tint" class="field-label">Tint</label>
+          <select id="ctrl-tint" class="glass-select">
+            <option value="neutral">Neutral</option>
+            <option value="ice">Frost</option>
+            <option value="cobalt">Cobalt</option>
+            <option value="emerald">Sage</option>
+            <option value="amber">Warm</option>
+            <option value="rose">Blush</option>
+          </select>
+        </div>
+
+        <div class="select-row">
+          <label for="ctrl-animation" class="field-label">Animation</label>
+          <select id="ctrl-animation" class="glass-select">
+            <option value="smooth">Smooth</option>
+            <option value="reduced">Reduced</option>
+            <option value="none">None</option>
+          </select>
+        </div>
+      </section>
+
+      <footer class="popup-footer">
+        <button id="btn-exclude-site" type="button" class="link-btn">Exclude this website</button>
+        <span id="popup-feedback" class="feedback" role="status" aria-live="polite">Ready</span>
+      </footer>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

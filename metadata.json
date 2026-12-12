@@ -1,0 +1,6 @@
+{
+  "name": "Swift Liquid Glass",
+  "description": "Universal browser extension and companion platform that brings pure CSS Apple-inspired Liquid Glass interfaces, Lenso UI components, and a WebAssembly rules engine to any website.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
