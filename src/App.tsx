@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { GlassProvider, SegmentedControl, ThemeScope } from '@lenso/ui';
-import { ArrowDown, Moon, Plus, Sparkles, Sun } from 'lucide-react';
+import { ArrowDown, Check, Moon, Plus, Sparkles, Sun } from 'lucide-react';
 import {
   DEFAULT_GLASS_CONFIG,
   type LiquidGlassConfig,
@@ -19,7 +19,9 @@ import {
   CHROMIUM_PACKAGE_URL,
   GITHUB_REPO_URL,
   detectBrowser,
+  getConfiguredStoreUrl,
   type BrowserDownloadProfile,
+  type BrowserId,
 } from './engine/browserDetect';
 import { GlassSurface } from './components/GlassSurface';
 import { LiveGlassDemo } from './components/LiveGlassDemo';
@@ -54,6 +56,7 @@ export default function App() {
   const [installModalProfile, setInstallModalProfile] = useState<BrowserDownloadProfile | null>(
     null
   );
+  const [addedBrowserId, setAddedBrowserId] = useState<BrowserId | null>(null);
   const [heroPreviewMode, setHeroPreviewMode] = useState<'glass' | 'original'>('glass');
 
   const [core, setCore] = useState<LiquidGlassWasmExports>(TS_FALLBACK_CORE);
@@ -131,19 +134,33 @@ export default function App() {
   };
 
   const handleAddToBrowser = (profile: BrowserDownloadProfile) => {
-    if (profile.packageUrl && profile.packageFileName) {
-      const link = document.createElement('a');
-      link.href = profile.packageUrl;
-      link.download = profile.packageFileName;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+    if (profile.supportTier !== 'unsupported') {
+      // Open the Yes/Cancel browser confirmation popup — never auto-download files
       setInstallModalProfile(profile);
     } else {
       const el = document.getElementById('download');
       el?.scrollIntoView({ behavior: 'smooth' });
     }
   };
+
+  const handleConfirmAddToBrowser = (profile: BrowserDownloadProfile) => {
+    setAddedBrowserId(profile.id);
+    setHeroPreviewMode('glass');
+    handleConfigChange({ ...config, enabled: true });
+
+    const storeUrl = getConfiguredStoreUrl(profile.id);
+    if (storeUrl) {
+      const link = document.createElement('a');
+      link.href = storeUrl;
+      link.target = '_blank';
+      link.rel = 'noreferrer';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  };
+
+  const isDetectedAdded = addedBrowserId === detectedProfile.id;
 
   return (
     <ThemeScope
@@ -211,8 +228,17 @@ export default function App() {
                   onClick={() => handleAddToBrowser(detectedProfile)}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>{detectedProfile.addCtaLabel}</span>
+                  {isDetectedAdded ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 shrink-0 text-emerald-400 dark:text-emerald-600" aria-hidden="true" />
+                      <span>Active in {detectedProfile.shortName}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>{detectedProfile.addCtaLabel}</span>
+                    </>
+                  )}
                 </button>
               </div>
             </div>
@@ -242,8 +268,17 @@ export default function App() {
                       onClick={() => handleAddToBrowser(detectedProfile)}
                       className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-6 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-sky-700 whitespace-nowrap cursor-pointer"
                     >
-                      <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>{detectedProfile.addCtaLabel}</span>
+                      {isDetectedAdded ? (
+                        <>
+                          <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          <span>Added to {detectedProfile.shortName}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          <span>{detectedProfile.addCtaLabel}</span>
+                        </>
+                      )}
                     </button>
                     <a
                       href="#demo"
@@ -433,13 +468,15 @@ export default function App() {
             />
           </main>
 
-          {/* Direct Add-to-Browser Quick Install Modal */}
+          {/* Direct Add-to-Browser Confirmation Modal (Zero Auto-Download) */}
           <QuickInstallModal
             open={installModalProfile !== null}
             onOpenChange={(open) => {
               if (!open) setInstallModalProfile(null);
             }}
             profile={installModalProfile ?? detectedProfile}
+            config={config}
+            onConfirmAdd={handleConfirmAddToBrowser}
           />
 
           {/* Quiet Footer */}

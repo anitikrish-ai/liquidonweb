@@ -42,6 +42,38 @@ export const SAFARI_PACKAGE_NAME = 'swift-liquid-glass-safari-adapter.zip';
 export const GITHUB_REPO_URL = 'https://github.com/swift-liquid-glass/swift-liquid-glass';
 export const GITHUB_RELEASES_URL = 'https://github.com/swift-liquid-glass/swift-liquid-glass/releases';
 
+export interface StoreUrlEnv {
+  VITE_CHROME_STORE_URL?: string;
+  VITE_EDGE_STORE_URL?: string;
+  VITE_SAFARI_STORE_URL?: string;
+}
+
+/**
+ * Returns a real official browser store URL only when explicitly configured by
+ * the publisher via environment variables. Never fabricates placeholder store links.
+ */
+export function getConfiguredStoreUrl(
+  browserId: BrowserId,
+  env: StoreUrlEnv = (typeof import.meta !== 'undefined' && (import.meta as { env?: StoreUrlEnv }).env) || {}
+): string | null {
+  const clean = (val?: string) => {
+    if (!val) return null;
+    const trimmed = val.trim();
+    if (!trimmed.startsWith('https://')) return null;
+    return trimmed;
+  };
+  if (browserId === 'chrome' || browserId === 'brave' || browserId === 'opera' || browserId === 'vivaldi') {
+    return clean(env.VITE_CHROME_STORE_URL);
+  }
+  if (browserId === 'edge') {
+    return clean(env.VITE_EDGE_STORE_URL) ?? clean(env.VITE_CHROME_STORE_URL);
+  }
+  if (browserId === 'safari') {
+    return clean(env.VITE_SAFARI_STORE_URL);
+  }
+  return null;
+}
+
 export const BROWSER_PROFILES: Record<BrowserId, BrowserDownloadProfile> = {
   chrome: {
     id: 'chrome',
@@ -53,7 +85,7 @@ export const BROWSER_PROFILES: Record<BrowserId, BrowserDownloadProfile> = {
     supportLabel: 'Primary Support (Chromium MV3)',
     storeListed: false,
     storeNote:
-      'Not yet published on the Chrome Web Store. Clicking Add to Chrome downloads the verified unpacked Manifest V3 ZIP package for instant local installation.',
+      'Click Add to Chrome to confirm adding Swift Liquid Glass with zero automatic downloads—activate instantly in this browser or load the verified Manifest V3 extension.',
     packageUrl: CHROMIUM_PACKAGE_URL,
     packageFileName: CHROMIUM_PACKAGE_NAME,
     packageLabel: 'Download for Google Chrome (.zip)',

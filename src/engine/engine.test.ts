@@ -16,7 +16,8 @@ import {
   isHostExcluded,
   toggleHostExclusion,
 } from './domTransform';
-import { detectBrowser, isRestrictedTabUrl } from './browserDetect';
+import { detectBrowser, getConfiguredStoreUrl, isRestrictedTabUrl } from './browserDetect';
+import { buildLiquidGlassBookmarklet } from './bookmarklet';
 
 const WASM_PATH = path.resolve(process.cwd(), 'public/wasm/liquid-glass-core.wasm');
 
@@ -187,4 +188,31 @@ test('generated Chromium MV3 and Safari adapter ZIP packages exist and have vali
     assert.equal(buf[2], 0x03);
     assert.equal(buf[3], 0x04);
   }
+});
+
+test('zero-download bookmarklet emits pure CSS backdrop-filter with low-power cap and zero prohibited filters', () => {
+  const bm = buildLiquidGlassBookmarklet({ ...DEFAULT_GLASS_CONFIG, blur: 24, lowPowerMode: true });
+  assert.ok(bm.startsWith('javascript:'));
+  const decoded = decodeURIComponent(bm.slice('javascript:'.length));
+  assert.ok(decoded.includes('backdrop-filter:blur(14px)'), 'lowPowerMode must cap blur at 14px');
+  assert.ok(decoded.includes('swift-liquid-glass-bm'), 'bookmarklet must support clean toggle restore');
+  assert.equal(/feGaussianBlur|feDisplacementMap|webgl/i.test(decoded), false);
+});
+
+test('configured store URL resolver returns null by default and validates HTTPS URLs', () => {
+  assert.equal(getConfiguredStoreUrl('chrome', {}), null);
+  assert.equal(getConfiguredStoreUrl('chrome', { VITE_CHROME_STORE_URL: 'http://insecure.test' }), null);
+  assert.equal(
+    getConfiguredStoreUrl('chrome', {
+      VITE_CHROME_STORE_URL: 'https://chromewebstore.google.com/detail/example',
+    }),
+    'https://chromewebstore.google.com/detail/example'
+  );
+  assert.equal(
+    getConfiguredStoreUrl('edge', {
+      VITE_EDGE_STORE_URL: 'https://microsoftedge.microsoft.com/addons/detail/example',
+    }),
+    'https://microsoftedge.microsoft.com/addons/detail/example'
+  );
+  assert.equal(getConfiguredStoreUrl('firefox', { VITE_CHROME_STORE_URL: 'https://chromewebstore.google.com/detail/x' }), null);
 });

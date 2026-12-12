@@ -192,24 +192,34 @@ export function DownloadSection({
                 </div>
               </div>
 
-              {/* Functional Real Add to [Browser Name] & Download Actions */}
+              {/* Functional Real Add to [Browser Name] & Optional Explicit ZIP Actions */}
               <div className="space-y-3">
                 {activeProfile.packageUrl && activeProfile.packageFileName ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onAddToBrowser(activeProfile);
-                      setDownloadFeedback(
-                        `Started ${activeProfile.packageFileName} (${formatKb(activeZipBytes)})`
-                      );
-                    }}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 whitespace-nowrap cursor-pointer"
-                  >
-                    <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>
-                      {activeProfile.addCtaLabel} ({formatKb(activeZipBytes)})
-                    </span>
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => onAddToBrowser(activeProfile)}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 whitespace-nowrap cursor-pointer"
+                    >
+                      <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{activeProfile.addCtaLabel}</span>
+                    </button>
+                    <a
+                      href={activeProfile.packageUrl}
+                      download={activeProfile.packageFileName}
+                      onClick={() =>
+                        setDownloadFeedback(
+                          `Downloading ${activeProfile.packageFileName} (${formatKb(activeZipBytes)})`
+                        )
+                      }
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-300/80 bg-white/65 px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-white dark:border-white/15 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap"
+                    >
+                      <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>
+                        Or download verified ZIP directly ({formatKb(activeZipBytes)})
+                      </span>
+                    </a>
+                  </>
                 ) : (
                   <div className="flex flex-col gap-2.5">
                     <a
